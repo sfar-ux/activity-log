@@ -1,0 +1,29 @@
+﻿name: Daily Update
+
+on:
+  schedule:
+    - cron: "0 12 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  commit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Make natural daily commits
+        run: |
+          # Randomly skip ~15% of days so the graph looks natural
+          if [ $((RANDOM % 100)) -lt 15 ]; then
+            echo "Skipping today naturally."
+            exit 0
+          fi
+          git config user.name "sfar-ux"
+          git config user.email "faizanalisfar1432@gmail.com"
+          COUNT=$(( (RANDOM % 4) + 1 ))
+          for i in $(seq 1 $COUNT); do
+            git commit --allow-empty -m "chore: update $(date -u +%Y-%m-%d) #$i"
+          done
+          git push
